@@ -57,7 +57,7 @@ private struct MatchMarkersPreviewRow: View {
 }
 
 #Preview {
-    VStack(alignment: .trailing) {
+    VStack() {
         MatchMarkersPreviewRow(pegCount: 3, matches: [.exact, .inexact, .nomatch])
         MatchMarkersPreviewRow(pegCount: 3, matches: [.exact, .nomatch, .nomatch])
         MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .exact, .inexact, .nomatch])
