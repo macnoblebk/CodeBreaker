@@ -7,26 +7,60 @@
 
 import SwiftUI
 
-struct CodeBreakerApp: View {
+struct CodeBreakerView: View {
+    @State var game: CodeBreaker = CodeBreaker(pegChoices: [.brown, .orange, .red, .green])
+    
     var body: some View {
-        VStack {
-            pegs(colors: [.red, .green, .blue, .yellow])
-            pegs(colors: [.red, .green, .blue, .yellow])
-            pegs(colors: [.red, .green, .blue, .yellow])
+            VStack {
+                viewForRowPegs(for: game.masterCode)
+                ScrollView {
+                    viewForRowPegs(for: game.guess)
+                    ForEach(game.attempts.indices.reversed(), id: \.self) {
+                        index in viewForRowPegs(for: game.attempts[index])
+                    }
+                }
+                
         }
         .padding()
-        
-
     }
     
-    func pegs(colors: Array<Color>) -> some View {
-        HStack {
-            ForEach(colors.indices, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 10)
-                    .aspectRatio(1, contentMode: .fit)
-                    .foregroundStyle(colors[index])
+    var guessButton: some View {
+        Button("Guess") {
+            withAnimation {
+                game.attemptGuess()
             }
-            MatchMarkers(matches: [.exact, .inexact, .nomatch, .exact])
+        }
+        .font(.system(size: 80))
+        .minimumScaleFactor(0.2)
+    }
+    
+    
+    func viewForRowPegs(for code: Code) -> some View {
+        HStack {
+            ForEach(code.pegs.indices, id: \.self) { index in 
+                RoundedRectangle(cornerRadius: 10)
+                    .overlay{
+                        if code.pegs[index] == Code.missing {
+                            RoundedRectangle(cornerRadius: 10)
+                                .strokeBorder(Color.gray, lineWidth: 3)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                    .aspectRatio(1, contentMode: .fit)
+                    .foregroundStyle(code.pegs[index])
+                    .onTapGesture {
+                        if code.kind == .guess {
+                            game.changeGuessPegs(at: index)
+                        }
+                    }
+            }
+            MatchMarkers(matches: code.matches)
+                .overlay{
+                    if code.kind == .guess {
+                        guessButton
+                    }
+                }
+            
 
         }
     }

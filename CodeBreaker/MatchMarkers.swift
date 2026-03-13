@@ -1,14 +1,71 @@
+//
+//  MatchMarkers.swift
+//  CodeBreaker
+//
+//  Created by Mac-Noble Brako-Kusi on 3/2/26.
+//
+
+import SwiftUI
+
+enum Match {
+    case nomatch
+    case exact
+    case inexact
+}
+
 struct MatchMarkers: View {
+    var matches: [Match]
+    
     var body: some View {
+        let padded = matches + Array(repeating: Match.nomatch, count: max(0, 4 - matches.count))
+        let columns = padded.count <= 4 ? 2 : 3
         HStack {
-            VStack {
-                Circle().fill(Color.green)
-                Circle().strokeBorder(Color.primary, lineWidth: 3).aspectRatio(1, contentMode: .fit)
-            }
-            VStack {
-                Circle()
-                Circle()
+            ForEach(0..<columns, id: \.self) { col in
+                VStack {
+                    ForEach(0..<2, id: \.self) { row in
+                        let index = col * 2 + row
+                        if index < padded.count {
+                            matchMarker(for: padded[index])
+                        }
+                    }
+                }
             }
         }
     }
+    
+    func matchMarker(for match: Match) -> some View {
+        Circle()
+            .fill(match == .exact ? Color.primary : Color.clear)
+            .strokeBorder(match != .nomatch ? Color.primary : Color.clear, lineWidth: 2)
+            .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+private struct MatchMarkersPreviewRow: View {
+    var pegCount: Int
+    var matches: [Match]
+
+    var body: some View {
+        HStack {
+            ForEach(0..<pegCount, id: \.self) { _ in
+                Circle()
+                    .aspectRatio(1, contentMode: .fit)
+            }
+            MatchMarkers(matches: matches)
+        }
+    }
+}
+
+#Preview {
+    VStack(alignment: .trailing) {
+        MatchMarkersPreviewRow(pegCount: 3, matches: [.exact, .inexact, .nomatch])
+        MatchMarkersPreviewRow(pegCount: 3, matches: [.exact, .nomatch, .nomatch])
+        MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .exact, .inexact, .nomatch])
+        MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .exact, .exact, .exact])
+        MatchMarkersPreviewRow(pegCount: 5, matches: [.exact, .exact, .inexact, .inexact, .nomatch])
+        MatchMarkersPreviewRow(pegCount: 5, matches: [.exact, .inexact, .nomatch, .nomatch, .nomatch])
+        MatchMarkersPreviewRow(pegCount: 6, matches: [.exact, .exact, .exact, .inexact, .inexact, .nomatch])
+        MatchMarkersPreviewRow(pegCount: 6, matches: [.exact, .nomatch, .nomatch, .nomatch, .nomatch, .nomatch])
+    }
+    .padding()
 }
