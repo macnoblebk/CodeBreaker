@@ -9,18 +9,18 @@ import SwiftUI
 
 typealias Peg = Color
 
-//extension Peg {
-//    static let missing = Color.clear
-//}
-
 struct CodeBreaker {
-    var masterCode: Code = Code(kind: .master)
-    var guess: Code = Code(kind: .guess)
+    var masterCode: Code
+    var guess: Code
     var attempts: [Code] = []
     let pegChoices: [Peg]
+    let pegCount: Int
     
-    init(pegChoices: [Peg] = [.red, .orange, .blue, .green]) {
+    init(pegChoices: [Peg] = [.red, .orange, .blue, .yellow, .green, .purple], pegCount: Int = 4) {
         self.pegChoices = pegChoices
+        self.pegCount = pegCount
+        masterCode = Code(kind: .master, pegCount: pegCount)
+        guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
         print(masterCode)
     }

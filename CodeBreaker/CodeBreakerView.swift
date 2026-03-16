@@ -15,11 +15,7 @@ struct CodeBreakerView: View {
 
     var body: some View {
         VStack {
-            Button("Restart Game"){
-                withAnimation{
-                    game = CodeBreaker(pegChoices: game.pegChoices)
-                }
-            }
+            restartButton
             viewForRowPegs(for: game.masterCode)
             ScrollView {
                 viewForRowPegs(for: game.guess)
@@ -40,6 +36,14 @@ struct CodeBreakerView: View {
         }
         .font(.system(size: 80))
         .minimumScaleFactor(0.1)
+    }
+    
+    var restartButton: some View {
+        Button("Restart Game"){
+            withAnimation{
+                game = CodeBreaker(pegChoices: game.pegChoices, pegCount: Int.random(in: 3...6))
+            }
+        }
     }
     
 

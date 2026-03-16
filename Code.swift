@@ -10,7 +10,12 @@ import SwiftUI
 
 struct Code {
     var kind: Kind
-    var pegs: [Peg] = Array(repeating: Code.missingPeg, count: 4)
+    var pegs: [Peg]
+    
+    init(kind: Kind, pegCount: Int = 4) {
+        self.kind = kind
+        self.pegs = Array(repeating: Code.missingPeg, count: pegCount)
+    }
     
     static let missingPeg: Peg = .clear
     
@@ -22,13 +27,13 @@ struct Code {
     }
     
     mutating func randomize(from pegChoices: [Peg]) {
-        for index in pegChoices.indices {
+        for index in pegs.indices {
             pegs[index] = pegChoices.randomElement() ?? Code.missingPeg
         }
     }
     
     mutating func reset() {
-        pegs = Array(repeating: Code.missingPeg, count: 4)
+        pegs = Array(repeating: Code.missingPeg, count: pegs.count)
     }
     
     var matches: [Match]? {
