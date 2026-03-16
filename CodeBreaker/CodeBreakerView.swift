@@ -10,12 +10,11 @@ import SwiftUI
 struct CodeBreakerView: View {
     // MARK: Data Owned By Me
     @State var game: CodeBreaker = CodeBreaker(pegChoices: [
-        .brown, .orange, .red, .green,
+        .color(.brown), .color(.orange), .color(.red), .color(.green),
     ])
 
     var body: some View {
         VStack {
-            restartButton
             viewForRowPegs(for: game.masterCode)
             ScrollView {
                 viewForRowPegs(for: game.guess)
@@ -23,6 +22,7 @@ struct CodeBreakerView: View {
                     index in viewForRowPegs(for: game.attempts[index])
                 }
             }
+            restartButton
 
         }
         .padding()
@@ -39,9 +39,12 @@ struct CodeBreakerView: View {
     }
     
     var restartButton: some View {
-        Button("Restart Game"){
-            withAnimation{
-                game = CodeBreaker(pegChoices: game.pegChoices, pegCount: Int.random(in: 3...6))
+        Button("Restart Game") {
+            let colorChoices: [Peg] = [.color(.brown), .color(.orange), .color(.red), .color(.green), .color(.blue), .color(.purple)]
+            let emojiChoices: [Peg] = [.emoji("🔥"), .emoji("💧"), .emoji("🌿"), .emoji("⚡"), .emoji("🌙"), .emoji("💎")]
+            let choices = Bool.random() ? colorChoices : emojiChoices
+            withAnimation {
+                game = CodeBreaker(pegChoices: choices, pegCount: Int.random(in: 3...6))
             }
         }
     }

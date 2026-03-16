@@ -17,7 +17,7 @@ struct Code {
         self.pegs = Array(repeating: Code.missingPeg, count: pegCount)
     }
     
-    static let missingPeg: Peg = .clear
+    static let missingPeg: Peg = .missing
     
     enum Kind : Equatable {
         case master

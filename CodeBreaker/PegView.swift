@@ -15,21 +15,38 @@ struct PegView: View {
     
     let pegShape = RoundedRectangle(cornerRadius: 10)
     
-    var body: some View {
-        pegShape
-            .overlay {
-                if peg == Code.missingPeg {
-                    pegShape
-                        .strokeBorder(Color.gray, lineWidth: 3)
+    @ViewBuilder
+    var pegContent: some View {
+        switch peg {
+        case .color(let color):
+            pegShape.foregroundStyle(color)
+        case .emoji(let emoji):
+            pegShape.foregroundStyle(.clear)
+                .overlay {
+                    Text(emoji)
+                        .font(.system(size: 100))
+                        .minimumScaleFactor(0.01)
                 }
-            }
+        case .missing:
+            pegShape.foregroundStyle(.clear)
+                .overlay {
+                    pegShape.strokeBorder(Color.gray, lineWidth: 3)
+                }
+        }
+    }
+    
+    var body: some View {
+        pegContent
             .contentShape(pegShape)
             .aspectRatio(1, contentMode: .fit)
-            .foregroundStyle(peg)
     }
 }
 
 #Preview {
-    PegView(peg: .red)
-        .padding()
+    HStack {
+        PegView(peg: .color(.red))
+        PegView(peg: .emoji("🔥"))
+        PegView(peg: .missing)
+    }
+    .padding()
 }
