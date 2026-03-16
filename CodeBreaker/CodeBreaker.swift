@@ -13,15 +13,37 @@ enum Peg: Equatable {
     case missing
 }
 
+struct PegTheme {
+    let name: String
+    let pegs: [Peg]
+    
+    static let themes: [PegTheme] = [
+        // Color themes
+        PegTheme(name: "Warm", pegs: [.color(.brown), .color(.orange), .color(.red), .color(.pink), .color(.yellow), .color(.purple)]),
+        PegTheme(name: "Cool", pegs: [.color(.blue), .color(.cyan), .color(.teal), .color(.mint), .color(.indigo), .color(.purple)]),
+        PegTheme(name: "Earth Tones", pegs: [.color(.brown), .color(.green), .color(.orange), .color(.yellow), .color(.mint), .color(.teal)]),
+        PegTheme(name: "Rainbow", pegs: [.color(.red), .color(.orange), .color(.yellow), .color(.green), .color(.blue), .color(.purple)]),
+        
+        // Emoji themes
+        PegTheme(name: "Faces", pegs: [.emoji("😀"), .emoji("😎"), .emoji("🥳"), .emoji("😡"), .emoji("🤯"), .emoji("🥶")]),
+        PegTheme(name: "Elements", pegs: [.emoji("🔥"), .emoji("💧"), .emoji("🌿"), .emoji("⚡"), .emoji("🌙"), .emoji("💎")]),
+        PegTheme(name: "Vehicles", pegs: [.emoji("🚗"), .emoji("✈️"), .emoji("🚀"), .emoji("🚂"), .emoji("🛥️"), .emoji("🚁")]),
+        PegTheme(name: "Animals", pegs: [.emoji("🐶"), .emoji("🐱"), .emoji("🦊"), .emoji("🐻"), .emoji("🐸"), .emoji("🦁")]),
+        PegTheme(name: "Food", pegs: [.emoji("🍎"), .emoji("🍊"), .emoji("🍋"), .emoji("🍇"), .emoji("🫐"), .emoji("🍉")]),
+    ]
+}
+
 struct CodeBreaker {
     var masterCode: Code
     var guess: Code
     var attempts: [Code] = []
+    let theme: PegTheme
     let pegChoices: [Peg]
     let pegCount: Int
     
-    init(pegChoices: [Peg] = [.color(.red), .color(.orange), .color(.blue), .color(.yellow), .color(.green), .color(.purple)], pegCount: Int = 4) {
-        self.pegChoices = pegChoices
+    init(theme: PegTheme = PegTheme.themes.first!, pegCount: Int = 4) {
+        self.theme = theme
+        self.pegChoices = theme.pegs
         self.pegCount = pegCount
         masterCode = Code(kind: .master, pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)

@@ -9,12 +9,13 @@ import SwiftUI
 
 struct CodeBreakerView: View {
     // MARK: Data Owned By Me
-    @State var game: CodeBreaker = CodeBreaker(pegChoices: [
-        .color(.brown), .color(.orange), .color(.red), .color(.green),
-    ])
+    @State var game: CodeBreaker = CodeBreaker(theme: PegTheme.themes.randomElement()!)
 
     var body: some View {
         VStack {
+            Text(game.theme.name)
+                .font(.title)
+                .bold()
             viewForRowPegs(for: game.masterCode)
             ScrollView {
                 viewForRowPegs(for: game.guess)
@@ -40,11 +41,9 @@ struct CodeBreakerView: View {
     
     var restartButton: some View {
         Button("Restart Game") {
-            let colorChoices: [Peg] = [.color(.brown), .color(.orange), .color(.red), .color(.green), .color(.blue), .color(.purple)]
-            let emojiChoices: [Peg] = [.emoji("🔥"), .emoji("💧"), .emoji("🌿"), .emoji("⚡"), .emoji("🌙"), .emoji("💎")]
-            let choices = Bool.random() ? colorChoices : emojiChoices
+            let theme = PegTheme.themes.randomElement()!
             withAnimation {
-                game = CodeBreaker(pegChoices: choices, pegCount: Int.random(in: 3...6))
+                game = CodeBreaker(theme: theme, pegCount: Int.random(in: 3...6))
             }
         }
     }
