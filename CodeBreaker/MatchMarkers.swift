@@ -14,8 +14,11 @@ enum Match {
 }
 
 struct MatchMarkers: View {
-    var matches: [Match]
+    // MARK: Data In
+    let matches: [Match]
     
+    
+    // MARK: Body
     var body: some View {
         let padded = matches + Array(repeating: Match.nomatch, count: max(0, 4 - matches.count))
         let columns = padded.count <= 4 ? 2 : 3

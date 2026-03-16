@@ -6,7 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		82298F1E2F64EAFE0065A998 /* Code.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82298F1D2F64EAFE0065A998 /* Code.swift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		82298F1D2F64EAFE0065A998 /* Code.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Code.swift; sourceTree = "<group>"; };
 		82DB42D42F56273700BB30B6 /* CodeBreaker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodeBreaker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -34,6 +39,7 @@
 			children = (
 				82DB42D62F56273700BB30B6 /* CodeBreaker */,
 				82DB42D52F56273700BB30B6 /* Products */,
+				82298F1D2F64EAFE0065A998 /* Code.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -119,6 +125,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				82298F1E2F64EAFE0065A998 /* Code.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
