@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum Peg: Equatable {
+enum Peg: Hashable {
     case color(Color)
     case emoji(String)
     case missing
@@ -60,6 +60,11 @@ struct CodeBreaker {
         attempt.kind = .attempt(guess.match(against: masterCode))
         attempts.append(attempt)
         guess.reset()
+    }
+    
+    mutating func setGuessPeg(_ peg: Peg, at index: Int) {
+        guard index >= 0 && index < pegChoices.count else { return }
+        guess.pegs[index] = peg
     }
     
     mutating func changeGuessPegs(at index: Int) {
