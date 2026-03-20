@@ -5,13 +5,11 @@
 //  Created by Mac-Noble Brako-Kusi on 3/2/26.
 //
 
-import SwiftUI
+/// Renders a compact grid of small circles that indicate how well a guess matched
+/// the master code. Filled circles represent exact matches, outlined circles
+/// represent inexact matches, and invisible circles represent no match.
 
-enum Match {
-    case nomatch
-    case exact
-    case inexact
-}
+import SwiftUI
 
 struct MatchMarkers: View {
     // MARK: Data In

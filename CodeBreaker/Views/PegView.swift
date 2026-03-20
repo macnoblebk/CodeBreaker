@@ -5,6 +5,10 @@
 //  Created by Mac-Noble Brako-Kusi on 3/15/26.
 //
 
+/// Renders a single peg as a rounded rectangle. Color pegs are filled with their
+/// color, emoji pegs display the emoji text over a clear background, and missing
+/// pegs show a gray-bordered outline.
+
 import SwiftUI
 
 struct PegView: View {

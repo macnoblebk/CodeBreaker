@@ -5,6 +5,10 @@
 //  Created by Mac-Noble Brako-Kusi on 3/2/26.
 //
 
+/// The main game screen. Displays the hidden master code at the top, the player's
+/// current guess row with a guess button, a scrollable list of previous attempts
+/// with match markers, a peg chooser along the bottom, and a restart button.
+
 import SwiftUI
 
 struct CodeBreakerView: View {
@@ -12,6 +16,7 @@ struct CodeBreakerView: View {
     @State private var game: CodeBreaker = CodeBreaker(theme: PegTheme.themes.randomElement()!)
     @State private var selection: Int = 0
 
+    // MARK: - Body
     var body: some View {
         VStack {
             Text(game.theme.name)
@@ -19,35 +24,30 @@ struct CodeBreakerView: View {
                 .bold()
             viewForRowPegs(for: game.masterCode)
             ScrollView {
-                viewForRowPegs(for: game.guess)
+                if !game.isOver {
+                    viewForRowPegs(for: game.guess)
+                }
                 ForEach(game.attempts.indices.reversed(), id: \.self) {
                     index in viewForRowPegs(for: game.attempts[index])
                 }
             }
-            pegChooser
+            PegChooser(choices: game.pegChoices) { peg in
+                game.setGuessPeg(peg, at: selection)
+                selection = (selection + 1) % game.masterCode.pegs.count
+                
+            }
             restartButton
 
         }
         .padding()
     }
     
-    var pegChooser: some View {
-        HStack {
-            ForEach(game.pegChoices, id: \.self) { peg in
-                Button {
-                    game.setGuessPeg(peg, at: selection)
-                    selection = (selection + 1) % game.masterCode.pegs.count
-                } label: {
-                     PegView(peg: peg)
-                }
-            }
-        }
-    }
 
     var guessButton: some View {
         Button("Guess") {
             withAnimation {
                 game.attemptGuess()
+                selection = 0
             }
         }
         .font(.system(size: GuessButton.maximumFontSize))
@@ -67,21 +67,7 @@ struct CodeBreakerView: View {
 
     func viewForRowPegs(for code: Code) -> some View {
         HStack {
-            ForEach(code.pegs.indices, id: \.self) { index in
-                PegView(peg: code.pegs[index])
-                    .padding(Selection.border)
-                    .background {
-                        if selection == index, code.kind == .guess {
-                            Selection.shape
-                                .foregroundStyle(Selection.color)
-                        }
-                    }
-                    .onTapGesture {
-                        if code.kind == .guess {
-                            selection = index
-                        }
-                    }
-            }
+            CodeView(code: code, selection: $selection)
             Rectangle().foregroundStyle(Color.clear).aspectRatio(1, contentMode: .fit)
                 .overlay {
                     if let matches = code.matches {
@@ -101,12 +87,7 @@ struct CodeBreakerView: View {
         static let scaleFactor = minimumFontSize / maximumFontSize
     }
     
-    struct Selection {
-        static let border: CGFloat = 5
-        static let cornerRadius: CGFloat = 10
-        static let color: Color = Color.gray(0.85)
-        static let shape = RoundedRectangle(cornerRadius: cornerRadius)
-    }
+    
 }
 
 extension Color {

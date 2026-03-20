@@ -5,6 +5,9 @@
 //  Created by Mac-Noble Brako-Kusi on 3/13/26.
 //
 
+/// A sequence of pegs that represents either the secret master code, the player's
+/// current guess, or a previously submitted attempt. Provides helpers to randomize,
+/// reset, and match against another code.
 
 import SwiftUI
 
@@ -20,7 +23,7 @@ struct Code {
     static let missingPeg: Peg = .missing
     
     enum Kind : Equatable {
-        case master
+        case master(isHidden: Bool)
         case guess
         case attempt([Match])
         case unknown
@@ -34,6 +37,13 @@ struct Code {
     
     mutating func reset() {
         pegs = Array(repeating: Code.missingPeg, count: pegs.count)
+    }
+    
+    var isHidden: Bool {
+        switch kind {
+        case .master(let isHidden) : return isHidden
+        default: return false
+        }
     }
     
     var matches: [Match]? {

@@ -5,6 +5,11 @@
 //  Created by Mac-Noble Brako-Kusi on 3/2/26.
 //
 
+/// Defines the core game model for CodeBreaker. Contains the `Peg` and `PegTheme`
+/// types that describe the pieces and visual themes, along with the `CodeBreaker`
+/// struct that manages the master code, current guess, past attempts, and
+/// game-over logic.
+
 import SwiftUI
 
 enum Peg: Hashable {
@@ -45,10 +50,14 @@ struct CodeBreaker {
         self.theme = theme
         self.pegChoices = theme.pegs
         self.pegCount = pegCount
-        masterCode = Code(kind: .master, pegCount: pegCount)
+        masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
         print(masterCode)
+    }
+    
+    var isOver: Bool {
+        attempts.last?.pegs == masterCode.pegs
     }
     
     mutating func attemptGuess() {
@@ -60,6 +69,10 @@ struct CodeBreaker {
         attempt.kind = .attempt(guess.match(against: masterCode))
         attempts.append(attempt)
         guess.reset()
+        
+        if isOver{
+            masterCode.kind = .master(isHidden: false)
+        }
     }
     
     mutating func setGuessPeg(_ peg: Peg, at index: Int) {
