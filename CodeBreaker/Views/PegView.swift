@@ -33,9 +33,6 @@ struct PegView: View {
                 }
         case .missing:
             pegShape.foregroundStyle(.clear)
-                .overlay {
-                    pegShape.strokeBorder(Color.gray, lineWidth: 3)
-                }
         }
     }
     
