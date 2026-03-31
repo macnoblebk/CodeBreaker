@@ -18,13 +18,17 @@ struct MatchMarkers: View {
     
     // MARK: Body
     var body: some View {
-        let padded = matches + Array(repeating: Match.nomatch, count: max(0, 4 - matches.count))
-        let columns = padded.count <= 4 ? 2 : 3
+        let codeLength = 4
+        let rowsPerColumn = 2
+
+        let padded = matches + Array(repeating: Match.nomatch, count: max(0, codeLength - matches.count))
+        let columns = (padded.count + rowsPerColumn - 1) / rowsPerColumn
+        
         HStack {
             ForEach(0..<columns, id: \.self) { col in
                 VStack {
-                    ForEach(0..<2, id: \.self) { row in
-                        let index = col * 2 + row
+                    ForEach(0..<rowsPerColumn, id: \.self) { row in
+                        let index = col * rowsPerColumn + row
                         if index < padded.count {
                             matchMarker(for: padded[index])
                         }
