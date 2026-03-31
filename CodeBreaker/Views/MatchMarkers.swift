@@ -54,19 +54,21 @@ private struct MatchMarkersPreviewRow: View {
             }
             MatchMarkers(matches: matches)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 #Preview {
     VStack() {
-        MatchMarkersPreviewRow(pegCount: 3, matches: [.exact, .inexact, .nomatch])
-        MatchMarkersPreviewRow(pegCount: 3, matches: [.exact, .nomatch, .nomatch])
-        MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .exact, .inexact, .nomatch])
-        MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .exact, .exact, .exact])
-        MatchMarkersPreviewRow(pegCount: 5, matches: [.exact, .exact, .inexact, .inexact, .nomatch])
-        MatchMarkersPreviewRow(pegCount: 5, matches: [.exact, .inexact, .nomatch, .nomatch, .nomatch])
-        MatchMarkersPreviewRow(pegCount: 6, matches: [.exact, .exact, .exact, .inexact, .inexact, .nomatch])
-        MatchMarkersPreviewRow(pegCount: 6, matches: [.exact, .nomatch, .nomatch, .nomatch, .nomatch, .nomatch])
+        MatchMarkersPreviewRow(pegCount: 3, matches: [.exact, .inexact, .inexact]).padding()
+        MatchMarkersPreviewRow(pegCount: 3, matches: [.exact]).padding()
+        MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .exact, .inexact, .inexact]).padding()
+        MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .exact, .inexact]).padding()
+        MatchMarkersPreviewRow(pegCount: 4, matches: [.exact, .inexact]).padding()
+        MatchMarkersPreviewRow(pegCount: 6, matches: [.exact, .exact, .exact, .inexact, .nomatch, .nomatch]).padding()
+        MatchMarkersPreviewRow(pegCount: 6, matches: [.exact, .exact, .exact, .inexact, .inexact, .inexact]).padding()
+        MatchMarkersPreviewRow(pegCount: 5, matches: [.exact, .exact, .inexact, .inexact, .inexact, .nomatch]).padding()
+        MatchMarkersPreviewRow(pegCount: 5, matches: [.exact, .inexact, .inexact, .nomatch, .nomatch]).padding()
     }
-    .padding()
+    
 }
