@@ -29,6 +29,7 @@ struct CodeBreakerView: View {
                     CodeView(code: game.guess, selection: $selection){
                         guessButton
                     }
+                    .animation(nil, value: game.attempts.count)
                 }
                 ForEach(game.attempts.indices.reversed(), id: \.self) { index in
                     CodeView(code: game.attempts[index]) {
@@ -36,9 +37,15 @@ struct CodeBreakerView: View {
                                 MatchMarkers(matches: matches)
                             }
                     }
+                    .transition(
+                        .attempt(game.isOver)
+                    )
                 }
             }
-            PegChooser(choices: game.pegChoices, onChoose: changePegAtSelection)
+            if !game.isOver {
+                PegChooser(choices: game.pegChoices, onChoose: changePegAtSelection)
+                    .transition(.pegChooser) // TODO: Fix animation over Restart button
+            }
             restartButton
 
         }
@@ -60,12 +67,10 @@ struct CodeBreakerView: View {
         .font(.system(size: GuessButton.maximumFontSize))
         .minimumScaleFactor(GuessButton.scaleFactor)
     }
-    
     var restartButton: some View {
         Button("Restart Game") {
-            let theme = PegTheme.themes.randomElement()!
-            withAnimation {
-                game = CodeBreaker(theme: theme, pegCount: Int.random(in: 3...6))
+            withAnimation(.restart) {
+                game.restart(theme: PegTheme.themes.randomElement()!, pegCount: Int.random(in: 3...6))
             }
         }
     }
@@ -81,8 +86,21 @@ struct CodeBreakerView: View {
 }
 
 extension Animation {
-    static let guess = Animation.easeInOut(duration: 3)
+    static let codeBreaker = Animation.easeInOut(duration: 3)
+    static let guess = Animation.codeBreaker
+    static let restart = Animation.codeBreaker
 }
+
+extension AnyTransition {
+    static let pegChooser = AnyTransition.offset(x: 0, y: 200)
+    static func attempt(_ isOver: Bool) -> AnyTransition {
+        AnyTransition.asymmetric(
+            insertion: isOver ? .opacity : .move(edge: .top),
+            removal: .move(edge: .trailing)
+        )
+    }
+}
+
 extension Color {
     static func gray(_ brightness: CGFloat) -> Color {
         return Color(hue: 148/360, saturation: 0, brightness: brightness)

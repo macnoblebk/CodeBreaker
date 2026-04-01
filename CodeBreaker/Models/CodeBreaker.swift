@@ -42,9 +42,9 @@ struct CodeBreaker {
     var masterCode: Code
     var guess: Code
     var attempts: [Code] = []
-    let theme: PegTheme
-    let pegChoices: [Peg]
-    let pegCount: Int
+    var theme: PegTheme
+    var pegChoices: [Peg]
+    var pegCount: Int
     
     init(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int = 4) {
         self.theme = theme
@@ -60,12 +60,15 @@ struct CodeBreaker {
         attempts.last?.pegs == masterCode.pegs
     }
     
-//    mutating func restart() {
-//        attempts.removeAll()
-//        masterCode.randomize(from: pegChoices)
-//        masterCode.kind = .master(isHidden: true)
-//        guess.reset()
-//    }
+    mutating func restart(theme: PegTheme, pegCount: Int) {
+        attempts.removeAll()
+        self.theme = theme
+        self.pegChoices = theme.pegs
+        self.pegCount = pegCount
+        masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
+        guess = Code(kind: .guess, pegCount: pegCount)
+        masterCode.randomize(from: pegChoices)
+    }
     
 
     
