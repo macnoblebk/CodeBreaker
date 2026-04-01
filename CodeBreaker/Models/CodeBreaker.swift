@@ -34,7 +34,7 @@ struct PegTheme {
         PegTheme(name: "Elements", pegs: [.emoji("🔥"), .emoji("💧"), .emoji("🌿"), .emoji("⚡"), .emoji("🌙"), .emoji("💎")]),
         PegTheme(name: "Vehicles", pegs: [.emoji("🚗"), .emoji("✈️"), .emoji("🚀"), .emoji("🚂"), .emoji("🛥️"), .emoji("🚁")]),
         PegTheme(name: "Animals", pegs: [.emoji("🐶"), .emoji("🐱"), .emoji("🦊"), .emoji("🐻"), .emoji("🐸"), .emoji("🦁")]),
-        PegTheme(name: "Food", pegs: [.emoji("🍎"), .emoji("🍊"), .emoji("🍋"), .emoji("🍇"), .emoji("🫐"), .emoji("🍉")]),
+        PegTheme(name: "Fruits", pegs: [.emoji("🍎"), .emoji("🍊"), .emoji("🍋"), .emoji("🍇"), .emoji("🫐"), .emoji("🍉")]),
     ]
 }
 
@@ -46,7 +46,7 @@ struct CodeBreaker {
     let pegChoices: [Peg]
     let pegCount: Int
     
-    init(theme: PegTheme = PegTheme.themes.first!, pegCount: Int = 4) {
+    init(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int = 4) {
         self.theme = theme
         self.pegChoices = theme.pegs
         self.pegCount = pegCount
@@ -59,6 +59,15 @@ struct CodeBreaker {
     var isOver: Bool {
         attempts.last?.pegs == masterCode.pegs
     }
+    
+//    mutating func restart() {
+//        attempts.removeAll()
+//        masterCode.randomize(from: pegChoices)
+//        masterCode.kind = .master(isHidden: true)
+//        guess.reset()
+//    }
+    
+
     
     mutating func attemptGuess() {
         guard !guess.pegs.contains(.missing) else { return }

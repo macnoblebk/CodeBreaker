@@ -52,7 +52,7 @@ struct CodeBreakerView: View {
 
     var guessButton: some View {
         Button("Guess") {
-            withAnimation {
+            withAnimation(.guess) {
                 game.attemptGuess()
                 selection = 0
             }
@@ -80,6 +80,9 @@ struct CodeBreakerView: View {
     
 }
 
+extension Animation {
+    static let guess = Animation.easeInOut(duration: 3)
+}
 extension Color {
     static func gray(_ brightness: CGFloat) -> Color {
         return Color(hue: 148/360, saturation: 0, brightness: brightness)

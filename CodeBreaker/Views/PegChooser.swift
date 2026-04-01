@@ -32,6 +32,6 @@ struct PegChooser: View {
     }
 }
 
-//#Preview {
-//    PegChooser()
-//}
+#Preview {
+    PegChooser(choices: PegTheme.themes.last!.pegs, onChoose: nil).padding()
+}
