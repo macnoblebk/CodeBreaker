@@ -50,10 +50,13 @@ struct CodeBreakerView: View {
                     )
                 }
             }
-            if !game.isOver {
-                PegChooser(choices: game.pegChoices, onChoose: changePegAtSelection)
-                    .transition(.pegChooser) // TODO: Fix animation over Restart button
+            VStack {
+                if !game.isOver {
+                    PegChooser(choices: game.pegChoices, onChoose: changePegAtSelection)
+                        .transition(.pegChooser)
+                }
             }
+            .clipped()
             restartButton
 
         }
