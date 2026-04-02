@@ -83,6 +83,7 @@ struct CodeBreakerView: View {
     
     var restartButton: some View {
         Button("Restart Game", systemImage: "arrow.circlepath") {
+            selection = 0
             withAnimation(.restart) {
                 restarting = true
                 

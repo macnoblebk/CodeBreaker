@@ -53,7 +53,6 @@ struct CodeBreaker {
         masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
-        print(masterCode)
     }
     
     var isOver: Bool {
@@ -68,7 +67,6 @@ struct CodeBreaker {
         masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
-        print(masterCode)
     }
     
 
