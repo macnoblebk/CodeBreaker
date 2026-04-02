@@ -20,6 +20,9 @@ struct CodeView<AncillaryView>: View where AncillaryView: View {
     
     @ViewBuilder let ancillaryView: () -> AncillaryView
     
+    // MARK: Data Owned By Me
+    @Namespace private var selectionNamespace
+    
     init(
         code: Code,
         selection: Binding<Int> = .constant(-1),
@@ -38,20 +41,9 @@ struct CodeView<AncillaryView>: View where AncillaryView: View {
             ForEach(code.pegs.indices, id: \.self) { index in
                 PegView(peg: code.pegs[index])
                     .padding(Selection.border)
-                    .background {
-                        if selection == index, code.kind == .guess { // Decompose:Peg Selection
-                            Selection.shape
-                                .foregroundStyle(Selection.color)
-                        }
-                    }
-                    .overlay {
-                        Selection.shape.foregroundStyle(code.isHidden ? Color.gray : .clear) // Decompose: Obscure master code
-                    }
-                    .onTapGesture {
-                        if code.kind == .guess {  // Decompose: Selection
-                            selection = index
-                        }
-                    }
+                    .background { selectionBackground(for: index) }
+                    .overlay { hiddenOverlay }
+                    .onTapGesture { selectPeg(at: index) }
             }
             Rectangle().foregroundStyle(Color.clear).aspectRatio(1, contentMode: .fit)
                 .overlay {
@@ -60,6 +52,32 @@ struct CodeView<AncillaryView>: View where AncillaryView: View {
         }
         
        
+    }
+    
+    // MARK: - Subviews
+    
+    @ViewBuilder
+    private func selectionBackground(for index: Int) -> some View {
+        Group {
+            if selection == index, code.kind == .guess {
+                Selection.shape
+                    .foregroundStyle(Selection.color)
+                    .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+            }
+        }
+        .animation(.selection, value: selection)
+    }
+    
+    @ViewBuilder
+    private var hiddenOverlay: some View {
+        Selection.shape
+            .foregroundStyle(code.isHidden ? Color.gray : .clear)
+    }
+    
+    private func selectPeg(at index: Int) {
+        if code.kind == .guess {
+            selection = index
+        }
     }
     
 

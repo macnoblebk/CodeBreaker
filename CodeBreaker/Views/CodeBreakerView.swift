@@ -15,6 +15,8 @@ struct CodeBreakerView: View {
     // MARK: Data Owned By Me
     @State private var game: CodeBreaker = CodeBreaker(theme: PegTheme.themes.randomElement()!)
     @State private var selection: Int = 0
+    @State private var restarting = false
+    @State private var hideMostRecentMarkers = false
 
     // MARK: - Body
     var body: some View {
@@ -23,9 +25,14 @@ struct CodeBreakerView: View {
                 .font(.title)
                 .bold()
             CodeView(code: game.masterCode)
+                .transaction { transaction in
+                    if game.masterCode.isHidden {
+                        transaction.animation = nil
+                    }
+                }
                 
             ScrollView {
-                if !game.isOver {
+                if !game.isOver || restarting { // For animation
                     CodeView(code: game.guess, selection: $selection){
                         guessButton
                     }
@@ -33,7 +40,8 @@ struct CodeBreakerView: View {
                 }
                 ForEach(game.attempts.indices.reversed(), id: \.self) { index in
                     CodeView(code: game.attempts[index]) {
-                            if let matches = game.attempts[index].matches {
+                        let showMarkers = !hideMostRecentMarkers || index != game.attempts.count - 1
+                            if showMarkers, let matches = game.attempts[index].matches {
                                 MatchMarkers(matches: matches)
                             }
                     }
@@ -62,15 +70,27 @@ struct CodeBreakerView: View {
             withAnimation(.guess) {
                 game.attemptGuess()
                 selection = 0
+                hideMostRecentMarkers =  true
+            } completion: {
+                withAnimation(.guess) {
+                    hideMostRecentMarkers = false
+                }
             }
         }
         .font(.system(size: GuessButton.maximumFontSize))
         .minimumScaleFactor(GuessButton.scaleFactor)
     }
+    
     var restartButton: some View {
-        Button("Restart Game") {
+        Button("Restart Game", systemImage: "arrow.circlepath") {
             withAnimation(.restart) {
-                game.restart(theme: PegTheme.themes.randomElement()!, pegCount: Int.random(in: 3...6))
+                restarting = true
+                
+            } completion: {
+                withAnimation(.restart) {
+                    game.restart(theme: PegTheme.themes.randomElement()!, pegCount: Int.random(in: 3...6))
+                    restarting = false
+                }
             }
         }
     }
@@ -85,27 +105,6 @@ struct CodeBreakerView: View {
     
 }
 
-extension Animation {
-    static let codeBreaker = Animation.easeInOut(duration: 3)
-    static let guess = Animation.codeBreaker
-    static let restart = Animation.codeBreaker
-}
-
-extension AnyTransition {
-    static let pegChooser = AnyTransition.offset(x: 0, y: 200)
-    static func attempt(_ isOver: Bool) -> AnyTransition {
-        AnyTransition.asymmetric(
-            insertion: isOver ? .opacity : .move(edge: .top),
-            removal: .move(edge: .trailing)
-        )
-    }
-}
-
-extension Color {
-    static func gray(_ brightness: CGFloat) -> Color {
-        return Color(hue: 148/360, saturation: 0, brightness: brightness)
-    }
-}
 
 
 #Preview {
