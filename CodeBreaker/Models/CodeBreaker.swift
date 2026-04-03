@@ -59,7 +59,7 @@ struct CodeBreaker {
         attempts.last?.pegs == masterCode.pegs
     }
     
-    mutating func restart(theme: PegTheme, pegCount: Int) {
+    mutating func restart(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int =  .random(in: 3...6)) {
         attempts.removeAll()
         self.theme = theme
         self.pegChoices = theme.pegs

@@ -32,11 +32,12 @@ struct CodeBreakerView: View {
                 }
                 
             ScrollView {
-                if !game.isOver || restarting { // For animation
+                if !game.isOver { // For animation
                     CodeView(code: game.guess, selection: $selection){
                         guessButton
                     }
                     .animation(nil, value: game.attempts.count)
+                    .opacity(restarting ? 0 : 1)
                 }
                 ForEach(game.attempts.indices.reversed(), id: \.self) { index in
                     CodeView(code: game.attempts[index]) {
@@ -86,13 +87,13 @@ struct CodeBreakerView: View {
     
     var restartButton: some View {
         Button("Restart Game", systemImage: "arrow.circlepath") {
-            selection = 0
             withAnimation(.restart) {
-                restarting = true
+                restarting = game.isOver
+                selection = 0
+                game.restart()
                 
             } completion: {
                 withAnimation(.restart) {
-                    game.restart(theme: PegTheme.themes.randomElement()!, pegCount: Int.random(in: 3...6))
                     restarting = false
                 }
             }
