@@ -45,11 +45,14 @@ struct CodeBreaker {
     var theme: PegTheme
     var pegChoices: [Peg]
     var pegCount: Int
+    var startTime: Date
+    var endTime: Date?
     
     init(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int = 4) {
         self.theme = theme
         self.pegChoices = theme.pegs
         self.pegCount = pegCount
+        self.startTime = Date.now
         masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
@@ -64,6 +67,8 @@ struct CodeBreaker {
         self.theme = theme
         self.pegChoices = theme.pegs
         self.pegCount = pegCount
+        startTime = .now
+        endTime = nil
         masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
@@ -83,6 +88,7 @@ struct CodeBreaker {
         
         if isOver{
             masterCode.kind = .master(isHidden: false)
+            endTime = .now
         }
     }
     
