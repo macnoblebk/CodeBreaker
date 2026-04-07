@@ -12,8 +12,10 @@
 import SwiftUI
 
 struct CodeBreakerView: View {
+    // MARK: Data Shared With Me
+    @Binding var game: CodeBreaker
+    
     // MARK: Data Owned By Me
-    @State private var game: CodeBreaker = CodeBreaker(theme: PegTheme.themes.randomElement()!)
     @State private var selection: Int = 0
     @State private var restarting = false
     @State private var hideMostRecentMarkers = false
@@ -118,5 +120,6 @@ struct CodeBreakerView: View {
 
 
 #Preview {
-    CodeBreakerView()
+    @Previewable @State var game = CodeBreaker()
+    CodeBreakerView(game: $game)
 }
