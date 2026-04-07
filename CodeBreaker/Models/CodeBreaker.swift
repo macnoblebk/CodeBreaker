@@ -39,6 +39,7 @@ struct PegTheme {
 }
 
 struct CodeBreaker {
+    var name: String
     var masterCode: Code
     var guess: Code
     var attempts: [Code] = []
@@ -48,7 +49,8 @@ struct CodeBreaker {
     var startTime: Date
     var endTime: Date?
     
-    init(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int = 4) {
+    init(name: String = "Code Breaker", theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int = 4) {
+        self.name = theme.name
         self.theme = theme
         self.pegChoices = theme.pegs
         self.pegCount = pegCount
