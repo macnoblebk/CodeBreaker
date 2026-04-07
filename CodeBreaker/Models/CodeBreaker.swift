@@ -59,7 +59,7 @@ struct CodeBreaker {
     }
     
     var isOver: Bool {
-        attempts.last?.pegs == masterCode.pegs
+        attempts.first?.pegs == masterCode.pegs
     }
     
     mutating func restart(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int =  .random(in: 3...6)) {
@@ -78,15 +78,14 @@ struct CodeBreaker {
     
     mutating func attemptGuess() {
         guard !guess.pegs.contains(.missing) else { return }
-        
         guard !attempts.contains(where: {$0.pegs == guess.pegs}) else { return }
         
         var attempt = guess
         attempt.kind = .attempt(guess.match(against: masterCode))
-        attempts.append(attempt)
+        attempts.insert(attempt, at: 0)
         guess.reset()
         
-        if isOver{
+        if isOver {
             masterCode.kind = .master(isHidden: false)
             endTime = .now
         }
