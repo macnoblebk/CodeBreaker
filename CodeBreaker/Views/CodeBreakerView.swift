@@ -13,7 +13,7 @@ import SwiftUI
 
 struct CodeBreakerView: View {
     // MARK: Data Shared With Me
-    @Binding var game: CodeBreaker
+    let game: CodeBreaker
     
     // MARK: Data Owned By Me
     @State private var selection: Int = 0
@@ -121,5 +121,5 @@ struct CodeBreakerView: View {
 
 #Preview {
     @Previewable @State var game = CodeBreaker()
-    CodeBreakerView(game: $game)
+    CodeBreakerView(game: game)
 }

@@ -13,14 +13,26 @@ struct GameSelector: View {
     
     var body: some View {
         NavigationStack {
-            List($games, id: \.pegChoices) { $game in
-                NavigationLink {
-                    CodeBreakerView(game: $game)
-                } label: {
-                    GameSummary(game: game)
-                }
-            }
+           List {
+               ForEach(games) { game in
+                   NavigationLink(value: game) {
+                       GameSummary(game: game)
+                   }
+               }
+               .onDelete { offsets in
+                   games.remove(atOffsets: offsets)
+               }
+               .onMove { offsets, destinations in
+                   games.move(fromOffsets: offsets, toOffset: destinations)
+               }
+           }
+           .navigationDestination(for: CodeBreaker.self) { game in
+                CodeBreakerView(game: game)
+           }
             .listStyle(.plain)
+            .toolbar {
+                EditButton()
+            }
         }
     
         .onAppear {

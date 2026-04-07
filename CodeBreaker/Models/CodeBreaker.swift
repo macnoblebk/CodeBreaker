@@ -38,7 +38,7 @@ struct PegTheme {
     ]
 }
 
-struct CodeBreaker {
+@Observable class CodeBreaker {
     var name: String
     var masterCode: Code
     var guess: Code
@@ -64,7 +64,7 @@ struct CodeBreaker {
         attempts.first?.pegs == masterCode.pegs
     }
     
-    mutating func restart(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int =  .random(in: 3...6)) {
+     func restart(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int =  .random(in: 3...6)) {
         attempts.removeAll()
         self.theme = theme
         self.pegChoices = theme.pegs
@@ -77,8 +77,7 @@ struct CodeBreaker {
     }
     
 
-    
-    mutating func attemptGuess() {
+     func attemptGuess() {
         guard !guess.pegs.contains(.missing) else { return }
         guard !attempts.contains(where: {$0.pegs == guess.pegs}) else { return }
         
@@ -93,12 +92,12 @@ struct CodeBreaker {
         }
     }
     
-    mutating func setGuessPeg(_ peg: Peg, at index: Int) {
+     func setGuessPeg(_ peg: Peg, at index: Int) {
         guard index >= 0 && index < pegChoices.count else { return }
         guess.pegs[index] = peg
     }
     
-    mutating func changeGuessPegs(at index: Int) {
+     func changeGuessPegs(at index: Int) {
         let existingPeg = guess.pegs[index]
         if let indexOfExistingPegInPegChoices = pegChoices.firstIndex(of: existingPeg) {
             let newPeg = pegChoices[(indexOfExistingPegInPegChoices + 1) % pegChoices.count]
@@ -106,6 +105,17 @@ struct CodeBreaker {
         } else {
             guess.pegs[index] = pegChoices.first ?? .missing
         }
+    }
+    
+}
+
+extension CodeBreaker: Identifiable, Hashable, Equatable {
+    static func == (lhs: CodeBreaker, rhs: CodeBreaker) -> Bool {
+        return lhs.id == rhs.id
+    }
+    
+    func hash (into hasher: inout Hasher) {
+        hasher.combine(id)
     }
 }
 
