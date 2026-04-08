@@ -24,9 +24,6 @@ struct CodeBreakerView: View {
     // TODO: Fix PegChooser, Selection clipping mastercode and mastercode and selection code view        when number of pegs changes animations bugs,
     var body: some View {
         VStack {
-            Text(game.theme.name)
-                .font(.title)
-                .bold()
             CodeView(code: game.masterCode) {
                 ElapsedTime(startTime: game.startTime, endTime: game.endTime)
                     .monospaced()

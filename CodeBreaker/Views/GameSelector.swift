@@ -10,17 +10,14 @@ import SwiftUI
 struct GameSelector: View {
     // MARK: Data Owned By Me
     @State private var games: [CodeBreaker] = []
+    @State private var selection: CodeBreaker? = nil
     
     var body: some View {
-        NavigationStack {
-           List {
+        NavigationSplitView(columnVisibility: .constant(.all)) {
+            List(selection: $selection) {
                ForEach(games) { game in
                    NavigationLink(value: game) {
                        GameSummary(game: game)
-                   }
-                   
-                   NavigationLink(value: game.masterCode.pegs) {
-                       Text("Cheat Code")
                    }
                }
                .onDelete { offsets in
@@ -30,18 +27,23 @@ struct GameSelector: View {
                    games.move(fromOffsets: offsets, toOffset: destinations)
                }
            }
-           .navigationDestination(for: CodeBreaker.self) { game in
-                CodeBreakerView(game: game)
-           }
-           .navigationDestination(for: [Peg].self) { pegs in
-               PegChooser(choices: pegs)
-           }
+           .navigationTitle(Text("Code Breaker"))
             .listStyle(.plain)
             .toolbar {
                 EditButton()
             }
+        } detail: {
+            if let selection {
+                CodeBreakerView(game: selection)
+                   .navigationTitle(selection.name)
+                   .navigationBarTitleDisplayMode(.inline)
+            } else {
+                Text("Select a game!")
+            }
+            
         }
-    
+        .navigationSplitViewStyle(.balanced)
+
         .onAppear {
             games.append(CodeBreaker())
             games.append(CodeBreaker())
