@@ -14,36 +14,8 @@ struct GameSelector: View {
     
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            List(selection: $selection) {
-               ForEach(games) { game in
-                   NavigationLink(value: game) {
-                       GameSummary(game: game)
-                   }
-                   .contextMenu {
-                       Button("Delete", systemImage: "minus.circle", role: .destructive) {
-                           withAnimation{
-                               games.removeAll{ $0 == game }
-                           }
-                       }
-                   }
-               }
-               .onDelete { offsets in
-                   games.remove(atOffsets: offsets)
-               }
-               .onMove { offsets, destinations in
-                   games.move(fromOffsets: offsets, toOffset: destinations)
-               }
-           }
-            .onChange(of: selection) {
-                if let selection, !games.contains(selection) {
-                    self.selection = nil
-                }
-            }
-           .navigationTitle(Text("Code Breaker"))
-            .listStyle(.plain)
-            .toolbar {
-                EditButton()
-            }
+            GameList(selection: $selection)
+                .navigationTitle(Text("Code Breaker"))
         } detail: {
             if let selection {
                 CodeBreakerView(game: selection)
@@ -56,12 +28,7 @@ struct GameSelector: View {
         }
         .navigationSplitViewStyle(.balanced)
 
-        .onAppear {
-            games.append(CodeBreaker())
-            games.append(CodeBreaker())
-            games.append(CodeBreaker())
-            selection = games.first
-        }
+        
     }
 }
 
