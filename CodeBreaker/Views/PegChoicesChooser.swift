@@ -28,15 +28,35 @@ struct PegChoicesChooser: View {
                     ),
                     supportsOpacity: false
                 ) {
-                    Text("Peg Choice \(index+1)")
+                    button("Peg Choice \(index+1)", systemImage: "minus.circle", color: .red) {
+                        pegChoices.remove(at: index)
+                    }
                 }
                 
             }
-            Button("Add Peg", systemImage: "plus.circle") {
+            button("Add Peg", systemImage: "plus.circle") {
                 pegChoices.append(.color(.red))
             }
         }
     }
+    
+    func button(_ title: String,
+                systemImage: String,
+                color: Color? = nil,
+                action: @escaping () -> Void
+    ) -> some View {
+        HStack{
+            Button {
+                withAnimation{
+                    action()
+                }
+            } label: {
+                Image(systemName: systemImage).tint(color)
+            }
+            Text(title)
+        }
+    }
+    
 }
 
 #Preview {
