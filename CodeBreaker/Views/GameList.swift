@@ -12,8 +12,11 @@ struct GameList: View {
     // MARK: Data Shared With Me
     @Binding var selection: CodeBreaker?
     
+    
     // MARK: Data Owned By Me
     @State private var games: [CodeBreaker] = []
+    @State private var showGameEditor = false
+    @State private var gameToEdit: CodeBreaker?
     
     var body: some View {
         List(selection: $selection) {
@@ -39,18 +42,34 @@ struct GameList: View {
         }
         .listStyle(.plain)
         .toolbar {
-            Button("Add Game", systemImage: "plus.circle") {
-                withAnimation{
-                    let newGame = CodeBreaker()
-                    games.append(newGame)
-                }
-            }
+            addButton
             EditButton()
         }
         
         .onAppear {
                 addSampleGames()
             }
+    }
+    
+    var addButton: some View {
+        Button ("Add Game", systemImage: "plus") {
+            gameToEdit = CodeBreaker()
+        }
+        .onChange(of: gameToEdit) {
+            showGameEditor = gameToEdit != nil
+        }
+        .sheet(isPresented: $showGameEditor, onDismiss: { gameToEdit = nil}) {
+            gameEditor
+        }
+    }
+    
+    @ViewBuilder
+    var gameEditor: some View {
+        if let gameToEdit {
+            GameEditor(game: gameToEdit) {
+                games.insert(gameToEdit, at: 0)
+            }
+        }
     }
     
     func deleteButton(for game: CodeBreaker) -> some View {
