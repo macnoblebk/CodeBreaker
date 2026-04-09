@@ -19,6 +19,13 @@ struct GameSelector: View {
                    NavigationLink(value: game) {
                        GameSummary(game: game)
                    }
+                   .contextMenu {
+                       Button("Delete", systemImage: "minus.circle", role: .destructive) {
+                           withAnimation{
+                               games.removeAll{ $0 == game }
+                           }
+                       }
+                   }
                }
                .onDelete { offsets in
                    games.remove(atOffsets: offsets)
@@ -27,6 +34,11 @@ struct GameSelector: View {
                    games.move(fromOffsets: offsets, toOffset: destinations)
                }
            }
+            .onChange(of: selection) {
+                if let selection, !games.contains(selection) {
+                    self.selection = nil
+                }
+            }
            .navigationTitle(Text("Code Breaker"))
             .listStyle(.plain)
             .toolbar {
@@ -48,6 +60,7 @@ struct GameSelector: View {
             games.append(CodeBreaker())
             games.append(CodeBreaker())
             games.append(CodeBreaker())
+            selection = games.first
         }
     }
 }
