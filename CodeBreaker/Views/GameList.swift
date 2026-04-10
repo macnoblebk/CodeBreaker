@@ -15,8 +15,8 @@ struct GameList: View {
     
     // MARK: Data Owned By Me
     @State private var games: [CodeBreaker] = []
-    @State private var showGameEditor = false
     @State private var gameToEdit: CodeBreaker?
+    @State private var editingCopy: CodeBreaker?
     
     var body: some View {
         List(selection: $selection) {
@@ -25,7 +25,11 @@ struct GameList: View {
                    GameSummary(game: game)
                }
                .contextMenu {
+                   editButton(for: game) // edit a game
                    deleteButton(for: game)
+               }
+               .swipeActions(edge: .leading) {
+                   editButton(for: game).tint(.accentColor)
                }
            }
            .onDelete { offsets in
@@ -43,7 +47,7 @@ struct GameList: View {
         .listStyle(.plain)
         .toolbar {
             addButton
-            EditButton()
+            EditButton() // editing the List of games
         }
         
         .onAppear {
@@ -51,25 +55,48 @@ struct GameList: View {
             }
     }
     
+    func editButton(for game: CodeBreaker) -> some View {
+        Button("Edit", systemImage: "pencil") {
+            gameToEdit = game
+        }
+    }
+
     var addButton: some View {
         Button ("Add Game", systemImage: "plus") {
             gameToEdit = CodeBreaker()
         }
         .onChange(of: gameToEdit) {
-            showGameEditor = gameToEdit != nil
+            if let gameToEdit {
+                editingCopy = CodeBreaker(name: gameToEdit.name, theme: gameToEdit.theme, pegCount: gameToEdit.theme.pegs.count)
+            }
         }
-        .sheet(isPresented: $showGameEditor, onDismiss: { gameToEdit = nil}) {
-            gameEditor
-        }
+        .sheet(isPresented: showGameEditor) { gameEditor }
     }
     
     @ViewBuilder
     var gameEditor: some View {
-        if let gameToEdit {
-            GameEditor(game: gameToEdit) {
-                games.insert(gameToEdit, at: 0)
+        if let gameToEdit, let editingCopy {
+            GameEditor(game: editingCopy) {
+                if let index = games.firstIndex(of: gameToEdit) {
+                    games[index] = editingCopy
+                } else {
+                    games.insert(editingCopy, at: 0)
+                }
             }
         }
+    }
+
+    var showGameEditor: Binding<Bool> {
+        Binding<Bool>(
+        get : {
+            editingCopy != nil
+        },
+         set: { newValue in
+             if !newValue {
+                 gameToEdit = nil
+                 editingCopy = nil
+             }
+        })
     }
     
     func deleteButton(for game: CodeBreaker) -> some View {
