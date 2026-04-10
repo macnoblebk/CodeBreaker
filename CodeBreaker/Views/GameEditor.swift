@@ -25,7 +25,6 @@ struct GameEditor: View {
             Form {
                 Section("Name") {
                     TextField("Name", text: $game.name)
-                        .autocapitalization(.words)
                         .autocorrectionDisabled(false)
                         .onSubmit {
                             done()
