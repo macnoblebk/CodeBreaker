@@ -25,7 +25,7 @@ struct CodeBreakerView: View {
     var body: some View {
         VStack {
             CodeView(code: game.masterCode) {
-                ElapsedTime(startTime: game.startTime, endTime: game.endTime)
+                ElapsedTime(startTime: game.startTime, endTime: game.endTime, elapsedTime: game.elapsedTime)
                     .monospaced()
                     .lineLimit(1)
             }
@@ -61,6 +61,7 @@ struct CodeBreakerView: View {
                         .transition(.pegChooser)
                 }
             }
+            .trackElapsedTime(in: game)
             .clipped()
             restartButton
 
@@ -112,6 +113,38 @@ struct CodeBreakerView: View {
     }
     
     
+}
+
+extension View {
+    func trackElapsedTime(in game: CodeBreaker) ->  some View {
+        self.modifier(ElapsedTimeTracker(game: game))
+    }
+}
+
+struct ElapsedTimeTracker: ViewModifier {
+    @Environment(\.scenePhase) var scenePhase
+    let game: CodeBreaker
+    
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                game.startTimer()
+            }
+            .onDisappear {
+                game.pauseTimer()
+            }
+            .onChange(of: game) { oldGame, newGame in
+                oldGame.pauseTimer()
+                newGame.startTimer()
+            }
+            .onChange(of: scenePhase) {
+                switch scenePhase {
+                case .active: game.startTimer()
+                case .background: game.pauseTimer()
+                default: break
+                }
+            }
+    }
 }
 
 

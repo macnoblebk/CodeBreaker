@@ -46,8 +46,9 @@ struct PegTheme {
     var theme: PegTheme
     var pegChoices: [Peg]
     var pegCount: Int
-    var startTime: Date
+    var startTime: Date?
     var endTime: Date?
+    var elapsedTime: TimeInterval = 0
     
     init(name: String = "Code Breaker", theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int = 4) {
         self.name = theme.name
@@ -60,6 +61,18 @@ struct PegTheme {
         masterCode.randomize(from: pegChoices)
     }
     
+    func startTimer() {
+        if startTime == nil, !isOver {
+            startTime = .now
+        }
+    }
+    
+    func pauseTimer() {
+        if let startTime {
+            elapsedTime += Date.now.timeIntervalSince(startTime)
+        }
+        startTime = nil
+    }
     var isOver: Bool {
         attempts.first?.pegs == masterCode.pegs
     }
@@ -74,6 +87,7 @@ struct PegTheme {
         masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
+        elapsedTime = 0
     }
     
 
@@ -89,6 +103,7 @@ struct PegTheme {
         if isOver {
             masterCode.kind = .master(isHidden: false)
             endTime = .now
+            pauseTimer()
         }
     }
     
