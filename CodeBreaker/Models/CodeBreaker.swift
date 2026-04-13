@@ -11,42 +11,39 @@
 /// game-over logic.
 
 import SwiftUI
+import SwiftData
 
-enum Peg: Hashable {
-    case color(Color)
-    case emoji(String)
-    case missing
-}
+typealias Peg = String
 
-struct PegTheme {
+struct PegTheme: Codable {
     let name: String
     let pegs: [Peg]
     
     static let themes: [PegTheme] = [
         // Color themes
-        PegTheme(name: "Warm", pegs: [.color(.brown), .color(.orange), .color(.red), .color(.pink), .color(.yellow), .color(.purple)]),
-        PegTheme(name: "Cool", pegs: [.color(.blue), .color(.cyan), .color(.teal), .color(.mint), .color(.indigo), .color(.purple)]),
-        PegTheme(name: "Earth Tones", pegs: [.color(.brown), .color(.green), .color(.orange), .color(.yellow), .color(.mint), .color(.teal)]),
-        PegTheme(name: "Rainbow", pegs: [.color(.red), .color(.orange), .color(.yellow), .color(.green), .color(.blue), .color(.purple)]),
-        
+        PegTheme(name: "Warm", pegs: ["brown", "orange", "red", "pink", "yellow", "purple"]),
+        PegTheme(name: "Cool", pegs: ["blue", "cyan", "teal", "mint", "indigo", "purple"]),
+        PegTheme(name: "Earth Tones", pegs: ["brown", "green", "orange", "yellow", "mint", "teal"]),
+        PegTheme(name: "Rainbow", pegs: ["red", "orange", "yellow", "green", "blue", "purple"]),
+
         // Emoji themes
-        PegTheme(name: "Faces", pegs: [.emoji("😀"), .emoji("😎"), .emoji("🥳"), .emoji("😡"), .emoji("🤯"), .emoji("🥶")]),
-        PegTheme(name: "Elements", pegs: [.emoji("🔥"), .emoji("💧"), .emoji("🌿"), .emoji("⚡"), .emoji("🌙"), .emoji("💎")]),
-        PegTheme(name: "Vehicles", pegs: [.emoji("🚗"), .emoji("✈️"), .emoji("🚀"), .emoji("🚂"), .emoji("🛥️"), .emoji("🚁")]),
-        PegTheme(name: "Animals", pegs: [.emoji("🐶"), .emoji("🐱"), .emoji("🦊"), .emoji("🐻"), .emoji("🐸"), .emoji("🦁")]),
-        PegTheme(name: "Fruits", pegs: [.emoji("🍎"), .emoji("🍊"), .emoji("🍋"), .emoji("🍇"), .emoji("🫐"), .emoji("🍉")]),
+        PegTheme(name: "Faces", pegs: ["😀", "😎", "🥳", "😡", "🤯", "🥶"]),
+        PegTheme(name: "Elements", pegs: ["🔥", "💧", "🌿", "⚡", "🌙", "💎"]),
+        PegTheme(name: "Vehicles", pegs: ["🚗", "✈️", "🚀", "🚂", "🛥️", "🚁"]),
+        PegTheme(name: "Animals", pegs: ["🐶", "🐱", "🦊", "🐻", "🐸", "🦁"]),
+        PegTheme(name: "Fruits", pegs: ["🍎", "🍊", "🍋", "🍇", "🫐", "🍉"]),
     ]
 }
 
-@Observable class CodeBreaker {
+@Model class CodeBreaker {
     var name: String
-    var masterCode: Code
-    var guess: Code
-    var attempts: [Code] = []
+    @Relationship(deleteRule: .cascade) var masterCode: Code
+    @Relationship(deleteRule: .cascade) var guess: Code
+    @Relationship(deleteRule: .cascade) var attempts: [Code] = []
     var theme: PegTheme
     var pegChoices: [Peg]
     var pegCount: Int
-    var startTime: Date?
+    @Transient var startTime: Date?
     var endTime: Date?
     var elapsedTime: TimeInterval = 0
     
@@ -92,14 +89,17 @@ struct PegTheme {
     
 
      func attemptGuess() {
-        guard !guess.pegs.contains(.missing) else { return }
+        guard !guess.pegs.contains(Code.missingPeg) else { return }
         guard !attempts.contains(where: {$0.pegs == guess.pegs}) else { return }
         
-        var attempt = guess
-        attempt.kind = .attempt(guess.match(against: masterCode))
+         let attempt = Code(
+            kind: .attempt(guess.match(against: masterCode)),
+            pegCount: guess.pegs.count
+         )
+        attempt.pegs = guess.pegs
         attempts.insert(attempt, at: 0)
         guess.reset()
-        
+         
         if isOver {
             masterCode.kind = .master(isHidden: false)
             endTime = .now
@@ -118,20 +118,10 @@ struct PegTheme {
             let newPeg = pegChoices[(indexOfExistingPegInPegChoices + 1) % pegChoices.count]
             guess.pegs[index] = newPeg
         } else {
-            guess.pegs[index] = pegChoices.first ?? .missing
+            guess.pegs[index] = pegChoices.first ?? Code.missingPeg
         }
     }
     
-}
-
-extension CodeBreaker: Identifiable, Hashable, Equatable {
-    static func == (lhs: CodeBreaker, rhs: CodeBreaker) -> Bool {
-        return lhs.id == rhs.id
-    }
-    
-    func hash (into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
 }
 
 

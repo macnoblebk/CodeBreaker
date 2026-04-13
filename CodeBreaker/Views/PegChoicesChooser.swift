@@ -28,42 +28,34 @@ struct PegChoicesChooser: View {
 
     @ViewBuilder
     func pegEditor(at index: Int) -> some View {
-        switch pegChoices[index] {
-        case .color:
-            ColorPicker (
-                selection: Binding (
+        if Color(named: pegChoices[index]) != nil {
+            ColorPicker(
+                selection: Binding(
                     get: {
-                        if case .color(let color) = pegChoices[index] {
-                            return color
-                        }
-                        return .clear
+                        Color(named: pegChoices[index]) ?? .clear
                     },
                     set: { newColor in
-                        pegChoices[index] = .color(newColor)
+                        pegChoices[index] = newColor.hex
                     }
                 ),
                 supportsOpacity: false,
                 label: { EmptyView() }
             )
             .labelsHidden()
-        case .emoji:
-            TextField (
+        } else if !pegChoices[index].isEmpty {
+            TextField(
                 "Emoji",
-                text: Binding (
+                text: Binding(
                     get: {
-                        if case .emoji(let emoji) = pegChoices[index] {
-                            return emoji
-                        }
-                        return ""
+                        pegChoices[index]
                     },
                     set: { newValue in
-                        let trimmed = String(newValue.prefix(1))
-                        pegChoices[index] = .emoji(trimmed)
+                        pegChoices[index] = String(newValue.prefix(1))
                     }
                 )
             )
             .multilineTextAlignment(.trailing)
-        case .missing:
+        } else {
             EmptyView()
         }
     }
@@ -72,12 +64,12 @@ struct PegChoicesChooser: View {
         Menu {
             Button("Color Peg", systemImage: "paintpalette") {
                 withAnimation {
-                    pegChoices.append(.color(.red))
+                    pegChoices.append("red")
                 }
             }
             Button("Emoji Peg", systemImage: "face.smiling") {
                 withAnimation {
-                    pegChoices.append(.emoji("😀"))
+                    pegChoices.append("😀")
                 }
             }
         } label: {
@@ -105,7 +97,7 @@ struct PegChoicesChooser: View {
 }
 
 #Preview {
-    @Previewable @State var pegChoices: [Peg] = [.color(.blue), .color(.green), .emoji("🔥")]
+    @Previewable @State var pegChoices: [Peg] = ["blue", "green", "🔥"]
     PegChoicesChooser(pegChoices: $pegChoices)
         .onChange(of: pegChoices) {
             print("pegChoices = \(pegChoices)")

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// The main entry point for the CodeBreaker app. Launches the game in a `WindowGroup`.
 @main
@@ -13,6 +14,7 @@ struct CodeBreakerApp: App {
     var body: some Scene {
         WindowGroup {
             GameSelector()
+                .modelContainer(for: CodeBreaker.self)
         }
     }
 }

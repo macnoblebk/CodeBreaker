@@ -21,18 +21,17 @@ struct PegView: View {
     
     @ViewBuilder
     var pegContent: some View {
-        switch peg {
-        case .color(let color):
+        if let color = Color(named: peg) {
             pegShape.foregroundStyle(color)
-        case .emoji(let emoji):
+        } else if peg.isEmpty {
+            pegShape.foregroundStyle(.clear)
+        } else {
             pegShape.foregroundStyle(.clear)
                 .overlay {
-                    Text(emoji)
+                    Text(peg)
                         .font(.system(size: 100))
                         .minimumScaleFactor(0.01)
                 }
-        case .missing:
-            pegShape.foregroundStyle(.clear)
         }
     }
     
@@ -45,9 +44,9 @@ struct PegView: View {
 
 #Preview {
     HStack {
-        PegView(peg: .color(.red))
-        PegView(peg: .emoji("🔥"))
-        PegView(peg: .missing)
+        PegView(peg: "red")
+        PegView(peg: "🔥")
+        PegView(peg: "")
     }
     .padding()
 }

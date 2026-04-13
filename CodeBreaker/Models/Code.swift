@@ -10,33 +10,32 @@
 /// reset, and match against another code.
 
 import SwiftUI
+import SwiftData
 
-struct Code {
-    var kind: Kind
+@Model class Code {
+    var _kind: String = Kind.unknown.description
     var pegs: [Peg]
     
+    var kind: Kind {
+        get { Kind(from: _kind) }
+        set { _kind = newValue.description }
+    }
+    
     init(kind: Kind, pegCount: Int = 4) {
-        self.kind = kind
         self.pegs = Array(repeating: Code.missingPeg, count: pegCount)
+        self.kind = kind
     }
     
-    static let missingPeg: Peg = .missing
+    static let missingPeg: Peg = ""
     
-    enum Kind : Equatable {
-        case master(isHidden: Bool)
-        case guess
-        case attempt([Match])
-        case unknown
-    }
-    
-    mutating func randomize(from pegChoices: [Peg]) {
+     func randomize(from pegChoices: [Peg]) {
         for index in pegs.indices {
             pegs[index] = pegChoices.randomElement() ?? Code.missingPeg
         }
         print(self)
     }
     
-    mutating func reset() {
+     func reset() {
         pegs = Array(repeating: Code.missingPeg, count: pegs.count)
     }
     
@@ -79,4 +78,10 @@ struct Code {
         }
         
     }
+}
+
+enum Match: String {
+    case nomatch
+    case exact
+    case inexact
 }
