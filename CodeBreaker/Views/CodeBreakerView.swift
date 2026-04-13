@@ -24,11 +24,7 @@ struct CodeBreakerView: View {
     // TODO: Fix PegChooser, Selection clipping mastercode and mastercode and selection code view        when number of pegs changes animations bugs,
     var body: some View {
         VStack {
-            CodeView(code: game.masterCode) {
-                ElapsedTime(startTime: game.startTime, endTime: game.endTime, elapsedTime: game.elapsedTime)
-                    .monospaced()
-                    .lineLimit(1)
-            }
+            CodeView(code: game.masterCode)
                 .transaction { transaction in
                     if game.masterCode.isHidden {
                         transaction.animation = nil
@@ -63,10 +59,19 @@ struct CodeBreakerView: View {
             }
             .trackElapsedTime(in: game)
             .clipped()
-            restartButton
 
         }
         .padding()
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                restartButton
+            }
+            ToolbarItem(placement: .primaryAction) {
+                ElapsedTime(startTime: game.startTime, endTime: game.endTime, elapsedTime: game.elapsedTime)
+                    .monospaced()
+                    .foregroundStyle(.primary)
+            }
+        }
     }
     
     func changePegAtSelection(to peg: Peg) {
@@ -149,7 +154,10 @@ struct ElapsedTimeTracker: ViewModifier {
 
 
 
-#Preview {
-    @Previewable @State var game = CodeBreaker()
-    CodeBreakerView(game: game)
+#Preview(traits: .swiftData) {
+    @Previewable @State var game = CodeBreaker(name: "Preview", pegCount: 6)
+    NavigationStack {
+        CodeBreakerView(game: game)
+    }
+    
 }

@@ -9,12 +9,13 @@
 /// current guess, or a previously submitted attempt. Provides helpers to randomize,
 /// reset, and match against another code.
 
-import SwiftUI
+import Foundation
 import SwiftData
 
 @Model class Code {
     var _kind: String = Kind.unknown.description
     var pegs: [Peg]
+    var createdAt = Date.now
     
     var kind: Kind {
         get { Kind(from: _kind) }

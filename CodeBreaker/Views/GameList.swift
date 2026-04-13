@@ -6,17 +6,44 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct GameList: View {
+    // MARK: Data In
+    @Environment(\.modelContext) var modelContext
     
     // MARK: Data Shared With Me
     @Binding var selection: CodeBreaker?
+    @Query private var games: [CodeBreaker]
+
     
     
     // MARK: Data Owned By Me
-    @State private var games: [CodeBreaker] = []
     @State private var gameToEdit: CodeBreaker?
     @State private var editingCopy: CodeBreaker?
+    
+    init(sortBy: SortOption = .name, nameContains search: String = "", selection: Binding<CodeBreaker?>) {
+        _selection = selection
+        let predicate = #Predicate<CodeBreaker>{ game in
+            search.isEmpty || game.name.localizedStandardContains(search)}
+        switch sortBy {
+        case .name: _games = Query(filter: predicate, sort: \CodeBreaker.name)
+        case .recent: _games = Query(filter: predicate, sort: \CodeBreaker.lastAttemptDate, order: .reverse)
+        }
+        
+    }
+    
+    enum SortOption: CaseIterable {
+        case name
+        case recent
+        
+        var title: String {
+            switch self {
+            case .name: return "Name"
+            case .recent: return "Recent"
+            }
+        }
+    }
     
     var body: some View {
         List(selection: $selection) {
@@ -33,10 +60,9 @@ struct GameList: View {
                }
            }
            .onDelete { offsets in
-               games.remove(atOffsets: offsets)
-           }
-           .onMove { offsets, destinations in
-               games.move(fromOffsets: offsets, toOffset: destinations)
+               for offset in offsets {
+                   modelContext.delete(games[offset])
+               }
            }
        }
         .onChange(of: selection) {
@@ -77,11 +103,10 @@ struct GameList: View {
     var gameEditor: some View {
         if let gameToEdit, let editingCopy {
             GameEditor(game: editingCopy) {
-                if let index = games.firstIndex(of: gameToEdit) {
-                    games[index] = editingCopy
-                } else {
-                    games.insert(editingCopy, at: 0)
+                if games.contains( gameToEdit) {
+                    modelContext.delete(gameToEdit)
                 }
+                modelContext.insert(editingCopy)
             }
         }
     }
@@ -102,23 +127,23 @@ struct GameList: View {
     func deleteButton(for game: CodeBreaker) -> some View {
         Button("Delete", systemImage: "minus.circle", role: .destructive) {
             withAnimation{
-                games.removeAll{ $0 == game }
+                modelContext.delete(game)
             }
         }
     }
     
     func addSampleGames() {
-        if games.isEmpty {
-            games.append(CodeBreaker())
-            games.append(CodeBreaker())
-            games.append(CodeBreaker())
-            selection = games.first
+        let fetchDescriptor = FetchDescriptor<CodeBreaker>()
+        if let results = try? modelContext.fetchCount(fetchDescriptor), results == 0 {
+            modelContext.insert(CodeBreaker())
+            modelContext.insert(CodeBreaker())
+            modelContext.insert(CodeBreaker())
         }
     }
     
 }
 
-#Preview {
+#Preview(traits: .swiftData) {
     @Previewable @State var selection: CodeBreaker?
     NavigationStack {
         GameList(selection: $selection)

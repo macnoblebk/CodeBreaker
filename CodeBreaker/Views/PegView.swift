@@ -45,8 +45,11 @@ struct PegView: View {
 #Preview {
     HStack {
         PegView(peg: "red")
+        PegView(peg: "green")
+        PegView(peg: "blue")
+        PegView(peg: "💎")
+        PegView(peg: "🥳")
         PegView(peg: "🔥")
-        PegView(peg: "")
     }
     .padding()
 }

@@ -10,7 +10,7 @@
 /// struct that manages the master code, current guess, past attempts, and
 /// game-over logic.
 
-import SwiftUI
+import Foundation
 import SwiftData
 
 typealias Peg = String
@@ -39,13 +39,19 @@ struct PegTheme: Codable {
     var name: String
     @Relationship(deleteRule: .cascade) var masterCode: Code
     @Relationship(deleteRule: .cascade) var guess: Code
-    @Relationship(deleteRule: .cascade) var attempts: [Code] = []
+    @Relationship(deleteRule: .cascade) var _attempts: [Code] = []
     var theme: PegTheme
     var pegChoices: [Peg]
     var pegCount: Int
     @Transient var startTime: Date?
     var endTime: Date?
     var elapsedTime: TimeInterval = 0
+    var lastAttemptDate: Date? = Date.now
+    
+    var attempts: [Code] {
+        get { _attempts.sorted {$0.createdAt > $1.createdAt} }
+        set { _attempts = newValue}
+    }
     
     init(name: String = "Code Breaker", theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int = 4) {
         self.name = theme.name
@@ -61,6 +67,7 @@ struct PegTheme: Codable {
     func startTimer() {
         if startTime == nil, !isOver {
             startTime = .now
+            elapsedTime += 0.000001
         }
     }
     
@@ -98,6 +105,7 @@ struct PegTheme: Codable {
          )
         attempt.pegs = guess.pegs
         attempts.insert(attempt, at: 0)
+        lastAttemptDate = .now
         guess.reset()
          
         if isOver {
