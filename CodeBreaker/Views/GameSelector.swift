@@ -26,6 +26,7 @@ struct GameSelector: View {
             GameList(sortBy: sortOption, nameContains: search, selection: $selection)
                 .navigationTitle(Text("Code Breaker"))
                 .searchable(text: $search)
+                .animation(.easeOut, value: search)
         } detail: {
             if let selection {
                 CodeBreakerView(game: selection)

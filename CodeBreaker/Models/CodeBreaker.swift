@@ -47,6 +47,7 @@ struct PegTheme: Codable {
     var endTime: Date?
     var elapsedTime: TimeInterval = 0
     var lastAttemptDate: Date? = Date.now
+    var isOver: Bool
     
     var attempts: [Code] {
         get { _attempts.sorted {$0.createdAt > $1.createdAt} }
@@ -59,6 +60,7 @@ struct PegTheme: Codable {
         self.pegChoices = theme.pegs
         self.pegCount = pegCount
         self.startTime = Date.now
+        self.isOver = false
         masterCode = Code(kind: .master(isHidden: true), pegCount: pegCount)
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
@@ -71,14 +73,16 @@ struct PegTheme: Codable {
         }
     }
     
+    func updateElapsedTime() {
+        pauseTimer()
+        startTimer()
+    }
+    
     func pauseTimer() {
         if let startTime {
             elapsedTime += Date.now.timeIntervalSince(startTime)
         }
         startTime = nil
-    }
-    var isOver: Bool {
-        attempts.first?.pegs == masterCode.pegs
     }
     
      func restart(theme: PegTheme = PegTheme.themes.randomElement()!, pegCount: Int =  .random(in: 3...6)) {
@@ -92,6 +96,7 @@ struct PegTheme: Codable {
         guess = Code(kind: .guess, pegCount: pegCount)
         masterCode.randomize(from: pegChoices)
         elapsedTime = 0
+        isOver = false
     }
     
 
@@ -108,10 +113,11 @@ struct PegTheme: Codable {
         lastAttemptDate = .now
         guess.reset()
          
-        if isOver {
+        if attempts.first?.pegs == masterCode.pegs {
             masterCode.kind = .master(isHidden: false)
             endTime = .now
             pauseTimer()
+            isOver = true
         }
     }
     

@@ -13,8 +13,17 @@ import SwiftData
 struct CodeBreakerApp: App {
     var body: some Scene {
         WindowGroup {
-            GameSelector()
-                .modelContainer(for: CodeBreaker.self)
+            GeometryReader { geometry in
+                GameSelector()
+                    .modelContainer(for: CodeBreaker.self)
+                    .environment(\.sceneFrame, geometry.frame(in: .global))
+            }
+            .ignoresSafeArea(edges: .all)
+            
         }
     }
+}
+
+extension EnvironmentValues {
+    @Entry var sceneFrame: CGRect = UIScreen.main.bounds
 }

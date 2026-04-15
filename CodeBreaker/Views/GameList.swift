@@ -24,11 +24,14 @@ struct GameList: View {
     
     init(sortBy: SortOption = .name, nameContains search: String = "", selection: Binding<CodeBreaker?>) {
         _selection = selection
+        let completedOnly = sortBy == .completed
         let predicate = #Predicate<CodeBreaker>{ game in
-            search.isEmpty || game.name.localizedStandardContains(search)}
+            (!completedOnly || game.isOver) &&
+            (search.isEmpty || game.name.localizedStandardContains(search))
+        }
         switch sortBy {
         case .name: _games = Query(filter: predicate, sort: \CodeBreaker.name)
-        case .recent: _games = Query(filter: predicate, sort: \CodeBreaker.lastAttemptDate, order: .reverse)
+        case .recent, .completed: _games = Query(filter: predicate, sort: \CodeBreaker.lastAttemptDate, order: .reverse)
         }
         
     }
@@ -36,20 +39,29 @@ struct GameList: View {
     enum SortOption: CaseIterable {
         case name
         case recent
+        case completed
         
         var title: String {
             switch self {
-            case .name: return "Name"
+            case .name: return "Sort by Name"
             case .recent: return "Recent"
+            case .completed: return "Completed"
             }
         }
     }
+    
+    var summarySize: GameSummary.Size {
+        staticSummarySize * dynamicSummarySizeMagnification
+    }
+    
+    @State private var staticSummarySize: GameSummary.Size = .large
+    @State private var dynamicSummarySizeMagnification: CGFloat = 1.0
     
     var body: some View {
         List(selection: $selection) {
            ForEach(games) { game in
                NavigationLink(value: game) {
-                   GameSummary(game: game)
+                   GameSummary(game: game, size: summarySize)
                }
                .contextMenu {
                    editButton(for: game) // edit a game
@@ -65,6 +77,7 @@ struct GameList: View {
                }
            }
        }
+        .highPriorityGesture(summarySizeMagnifier)
         .onChange(of: selection) {
             if let selection, !games.contains(selection) {
                 self.selection = nil
@@ -78,6 +91,17 @@ struct GameList: View {
         
         .onAppear {
                 addSampleGames()
+            }
+    }
+    
+    var summarySizeMagnifier: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                dynamicSummarySizeMagnification = value.magnification
+            }
+            .onEnded { value in
+                staticSummarySize = staticSummarySize * value.magnification
+                dynamicSummarySizeMagnification = 1.0
             }
     }
     
@@ -141,6 +165,18 @@ struct GameList: View {
         }
     }
     
+}
+
+extension GameSummary.Size {
+    static func *(lhs: Self, rhs: CGFloat) -> Self {
+        switch rhs {
+        case 2.0...: lhs.larger.larger
+        case 1.5...: lhs.larger
+        case ...0.35: lhs.smaller.smaller
+        case ...0.5: lhs.smaller
+        default: lhs
+        }
+    }
 }
 
 #Preview(traits: .swiftData) {

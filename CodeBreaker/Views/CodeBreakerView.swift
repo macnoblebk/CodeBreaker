@@ -12,6 +12,10 @@
 import SwiftUI
 
 struct CodeBreakerView: View {
+    
+    // MARK: Data In
+    @Environment(\.sceneFrame) var sceneFrame
+    
     // MARK: Data Shared With Me
     let game: CodeBreaker
     
@@ -19,6 +23,7 @@ struct CodeBreakerView: View {
     @State private var selection: Int = 0
     @State private var restarting = false
     @State private var hideMostRecentMarkers = false
+    
 
     // MARK: - Body
     // TODO: Fix PegChooser, Selection clipping mastercode and mastercode and selection code view        when number of pegs changes animations bugs,
@@ -51,17 +56,19 @@ struct CodeBreakerView: View {
                     )
                 }
             }
-            VStack {
+            GeometryReader { geometry in
                 if !game.isOver {
                     PegChooser(choices: game.pegChoices, onChoose: changePegAtSelection)
-                        .transition(.pegChooser)
+                        .transition(.offset(x: 0, y: 200))
                 }
             }
-            .trackElapsedTime(in: game)
-            .clipped()
+            .aspectRatio(CGFloat(game.pegChoices.count), contentMode: .fit)
+            .frame(maxHeight: 100)
 
         }
+        .highPriorityGesture(pegChoosingDial)
         .padding()
+        .trackElapsedTime(in: game)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 restartButton
@@ -72,6 +79,14 @@ struct CodeBreakerView: View {
                     .foregroundStyle(.primary)
             }
         }
+    }
+    
+    var pegChoosingDial: some Gesture {
+        RotationGesture()
+            .onChanged { value in
+                let pegChoiceIndex = Int(abs(value.degrees) / 90) % game.pegChoices.count
+                game.guess.pegs[selection] = game.pegChoices[pegChoiceIndex]
+            }
     }
     
     func changePegAtSelection(to peg: Peg) {
@@ -120,37 +135,7 @@ struct CodeBreakerView: View {
     
 }
 
-extension View {
-    func trackElapsedTime(in game: CodeBreaker) ->  some View {
-        self.modifier(ElapsedTimeTracker(game: game))
-    }
-}
 
-struct ElapsedTimeTracker: ViewModifier {
-    @Environment(\.scenePhase) var scenePhase
-    let game: CodeBreaker
-    
-    func body(content: Content) -> some View {
-        content
-            .onAppear {
-                game.startTimer()
-            }
-            .onDisappear {
-                game.pauseTimer()
-            }
-            .onChange(of: game) { oldGame, newGame in
-                oldGame.pauseTimer()
-                newGame.startTimer()
-            }
-            .onChange(of: scenePhase) {
-                switch scenePhase {
-                case .active: game.startTimer()
-                case .background: game.pauseTimer()
-                default: break
-                }
-            }
-    }
-}
 
 
 
