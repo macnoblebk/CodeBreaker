@@ -35,11 +35,11 @@ struct PegTheme: Codable {
     ]
 }
 
-@Model class CodeBreaker {
+@Model final class CodeBreaker {
     var name: String
     @Relationship(deleteRule: .cascade) var masterCode: Code
     @Relationship(deleteRule: .cascade) var guess: Code
-    @Relationship(deleteRule: .cascade) var _attempts: [Code] = []
+    @Relationship(deleteRule: .cascade, inverse: \Code.game) var _attempts: [Code] = []
     var theme: PegTheme
     var pegChoices: [Peg]
     var pegCount: Int
@@ -137,6 +137,4 @@ struct PegTheme: Codable {
     }
     
 }
-
-
 

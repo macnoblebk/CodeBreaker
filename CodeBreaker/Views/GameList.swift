@@ -89,9 +89,7 @@ struct GameList: View {
             EditButton() // editing the List of games
         }
         
-        .onAppear {
-                addSampleGames()
-            }
+        .task { await addSampleGames() }
     }
     
     var summarySizeMagnifier: some Gesture {
@@ -156,14 +154,28 @@ struct GameList: View {
         }
     }
     
-    func addSampleGames() {
+    func addSampleGames() async {
         let fetchDescriptor = FetchDescriptor<CodeBreaker>()
         if let results = try? modelContext.fetchCount(fetchDescriptor), results == 0 {
-            modelContext.insert(CodeBreaker())
-            modelContext.insert(CodeBreaker())
-            modelContext.insert(CodeBreaker())
+            for url in sampleGamesURLs {
+                do {
+                    let (json, _) = try await URLSession.shared.data(from: url)
+                    let game = try JSONDecoder().decode(CodeBreaker.self, from: json)
+                    modelContext.insert(game)
+                    print("Loaded sample games from \(url)")
+                } catch {
+                    print("Failed to load sample game from json file at \(url): \(error.localizedDescription)")
+                }
+            }
         }
     }
+    
+    var sampleGamesURLs: [URL] {
+        Bundle.main.paths(forResourcesOfType: "json", inDirectory: nil)
+            .map{ URL(fileURLWithPath: $0) }
+    }
+    
+    
     
 }
 

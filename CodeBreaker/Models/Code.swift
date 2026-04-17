@@ -12,10 +12,11 @@
 import Foundation
 import SwiftData
 
-@Model class Code {
+@Model final class Code {
     var _kind: String = Kind.unknown.description
     var pegs: [Peg]
     var createdAt = Date.now
+    var game: CodeBreaker?
     
     var kind: Kind {
         get { Kind(from: _kind) }
@@ -81,7 +82,8 @@ import SwiftData
     }
 }
 
-enum Match: String {
+
+enum Match: String, Codable {
     case nomatch
     case exact
     case inexact

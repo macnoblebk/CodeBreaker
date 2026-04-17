@@ -73,6 +73,16 @@ struct CodeBreakerView: View {
             ToolbarItem(placement: .primaryAction) {
                 restartButton
             }
+            ToolbarItem{
+                Button("Save", systemImage: "square.and.arrow.down") {
+                    if let json = try? JSONEncoder().encode(game) {
+                        let url = URL.documentsDirectory
+                            .appendingPathComponent(game.name)
+                            .appendingPathExtension("json")
+                        try? json.write(to: url)
+                    }
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 ElapsedTime(startTime: game.startTime, endTime: game.endTime, elapsedTime: game.elapsedTime)
                     .monospaced()
