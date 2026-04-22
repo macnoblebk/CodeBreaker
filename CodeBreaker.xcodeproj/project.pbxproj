@@ -6,16 +6,16 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		82DE32BD2F9977D90049217F /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 82DE32BC2F9977D90049217F /* README.md */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		82DB42D42F56273700BB30B6 /* CodeBreaker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodeBreaker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		82DE32BC2F9977D90049217F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		8252D33C2F92DAB4005D35D0 /* Sample Games */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "Sample Games";
-			sourceTree = "<group>";
-		};
 		82DB42D62F56273700BB30B6 /* CodeBreaker */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CodeBreaker;
@@ -37,9 +37,9 @@
 		82DB42CB2F56273700BB30B6 = {
 			isa = PBXGroup;
 			children = (
-				8252D33C2F92DAB4005D35D0 /* Sample Games */,
 				82DB42D62F56273700BB30B6 /* CodeBreaker */,
 				82DB42D52F56273700BB30B6 /* Products */,
+				82DE32BC2F9977D90049217F /* README.md */,
 			);
 			sourceTree = "<group>";
 		};
@@ -67,7 +67,6 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				8252D33C2F92DAB4005D35D0 /* Sample Games */,
 				82DB42D62F56273700BB30B6 /* CodeBreaker */,
 			);
 			name = CodeBreaker;
@@ -116,6 +115,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				82DE32BD2F9977D90049217F /* README.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
