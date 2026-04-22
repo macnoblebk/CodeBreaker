@@ -13,6 +13,9 @@
 /* Begin PBXFileReference section */
 		82DB42D42F56273700BB30B6 /* CodeBreaker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodeBreaker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		82DE32BC2F9977D90049217F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		82DE338B2F997C790049217F /* Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.16.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.16.png"; sourceTree = "<group>"; };
+		82DE338C2F997C790049217F /* Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.30.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.30.png"; sourceTree = "<group>"; };
+		82DE338D2F997C790049217F /* Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.46.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.46.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -47,8 +50,19 @@
 			isa = PBXGroup;
 			children = (
 				82DB42D42F56273700BB30B6 /* CodeBreaker.app */,
+				82DE338E2F997C790049217F /* Screenshots */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		82DE338E2F997C790049217F /* Screenshots */ = {
+			isa = PBXGroup;
+			children = (
+				82DE338B2F997C790049217F /* Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.16.png */,
+				82DE338C2F997C790049217F /* Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.30.png */,
+				82DE338D2F997C790049217F /* Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.46.png */,
+			);
+			path = Screenshots;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */

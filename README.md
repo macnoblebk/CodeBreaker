@@ -4,6 +4,14 @@ A Mastermind-inspired code-breaking puzzle game built entirely with **SwiftUI** 
 
 Crack the hidden code by placing pegs and analyzing match feedback after each guess. Choose from color palettes and emoji themes, manage multiple games at once, and track your solve time.
 
+## Screenshots
+
+<p>
+  <img src="Screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.30.png" width="250" alt="Game List">
+  <img src="Screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.46.png" width="250" alt="Search and Filter">
+  <img src="Screenshots/Simulator Screenshot - iPhone 17 Pro - 2026-04-22 at 14.36.16.png" width="250" alt="Gameplay">
+</p>
+
 ---
 
 ## Features
@@ -113,7 +121,7 @@ CodeBreaker/
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/CodeBreaker.git
+   git clone https://github.com/macnoblebk/CodeBreaker.git
    ```
 2. Open `CodeBreaker.xcodeproj` in Xcode
 3. Build and run on a simulator or device (iPhone or iPad)
